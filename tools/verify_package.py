@@ -39,8 +39,14 @@ def verify(package):
                 require(result["install_name"] == expected_install_name, "incorrect RootHide install name: " + name)
             elif name.endswith("/HalFiPadPrefs"):
                 inspect_bytes(archive.extractfile(member).read())
-            if name.endswith(".plist") and (name.endswith("HalFiPadSB.plist") or name.endswith("HalFiPadUI.plist")):
-                plistlib.loads(archive.extractfile(member).read())
+            if name.endswith(".plist"):
+                plist_data = archive.extractfile(member).read()
+                if plist_data.lstrip().startswith(b"<?xml") or plist_data.startswith(b"bplist"):
+                    plistlib.loads(plist_data)
+                elif name.endswith("HalFiPadSB.plist"):
+                    require(b'"com.apple.springboard"' in plist_data, "SpringBoard injection filter is missing")
+                elif name.endswith("HalFiPadUI.plist"):
+                    require(b'"com.apple.UIKit"' in plist_data, "UIKit injection filter is missing")
             found[name] = True
     missing = expected - set(found)
     require(not missing, "missing payload entries: " + ", ".join(sorted(missing)))
