@@ -6,6 +6,7 @@ ARCHS = arm64e
 
 BUNDLE_NAME = HalFiPadPrefs
 HalFiPadPrefs_FILES = $(wildcard *.m)
+HalFiPadPrefs_RESOURCE_FILES = $(wildcard Resources/*)
 HalFiPadPrefs_ROOT_PATH = /Library/PreferenceBundles
 HalFiPadPrefs_IS_PREFERENCE_BUNDLE = YES
 HalFiPadPrefs_FRAMEWORKS = UIKit
