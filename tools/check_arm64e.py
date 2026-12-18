@@ -62,8 +62,10 @@ def inspect_thin(data, require_dylib=False, install_name_expected="FastLock.dyli
     require(cpu == CPU_ARM64 and subtype == MODERN_ARM64E,
             f"expected modern arm64e 0x80000002, got CPU 0x{cpu:08x}, "
             f"subtype 0x{subtype:08x}; use the Xcode 16.4 compiler, never patch header bytes")
-    require(kind == 6 if require_dylib else kind in (1, 2, 6, 8),
-            "expected MH_DYLIB" if require_dylib else "expected arm64e object, executable, dylib, or bundle")
+    valid_kind = kind == 6 if require_dylib else kind in (1, 2, 6, 8)
+    if not valid_kind:
+        expected = "MH_DYLIB (6)" if require_dylib else "MH_OBJECT (1), MH_EXECUTE (2), MH_DYLIB (6), or MH_BUNDLE (8)"
+        raise ValueError(f"unexpected Mach-O filetype {kind} (0x{kind:08x}); expected {expected}")
     end = 32 + command_size
     require(end <= len(data) and commands <= command_size // 8,
             "invalid load command region")

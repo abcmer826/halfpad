@@ -2,6 +2,7 @@
 import io
 import plistlib
 import subprocess
+import struct
 import sys
 import tarfile
 from pathlib import PurePosixPath
@@ -43,10 +44,16 @@ def verify(package):
             if name.endswith(".dylib"):
                 dylib_name = path.name
                 expected_install_name = "@loader_path/.jbroot/Library/MobileSubstrate/DynamicLibraries/" + dylib_name
-                result = inspect_bytes(archive.extractfile(member).read(), True, dylib_name)
+                try:
+                    result = inspect_bytes(archive.extractfile(member).read(), True, dylib_name)
+                except (OSError, ValueError, struct.error) as exc:
+                    raise ValueError(f"{name}: {exc}") from exc
                 require(result["install_name"] == expected_install_name, "incorrect RootHide install name: " + name)
             elif name.endswith("/HalFiPadPrefs"):
-                inspect_bytes(archive.extractfile(member).read())
+                try:
+                    inspect_bytes(archive.extractfile(member).read())
+                except (OSError, ValueError, struct.error) as exc:
+                    raise ValueError(f"{name}: {exc}") from exc
             if name.endswith(".plist"):
                 plist_data = archive.extractfile(member).read()
                 if plist_data.lstrip().startswith(b"<?xml") or plist_data.startswith(b"bplist"):
