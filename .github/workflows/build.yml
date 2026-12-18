@@ -26,7 +26,7 @@ jobs:
             brew list --versions "$package" >/dev/null 2>&1 || brew install "$package"
           done
           command -v ldid | tee -a logs/toolchain.log
-          ldid -V 2>&1 | tee -a logs/toolchain.log
+          ldid 2>&1 | tee -a logs/toolchain.log || true
           git init "$THEOS"
           git -C "$THEOS" remote add origin https://github.com/roothide/theos.git
           git -C "$THEOS" fetch --depth 1 origin cfba89a53a05b4a1b822121158acc3669c20602f
