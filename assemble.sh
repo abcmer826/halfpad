@@ -37,7 +37,6 @@ for T in HalFiPadSB HalFiPadUI; do
   if [ ! -f "$DYLIB" ]; then DYLIB="$ROOT/.theos/obj/debug/$T.dylib"; fi
   if [ ! -f "$DYLIB" ]; then echo "::error::missing dylib in .theos/obj/arm64e or .theos/obj/debug: $T.dylib"; exit 1; fi
   check_arch "$DYLIB" "$T.dylib"
-  check_arm64e_v2 "$DYLIB" "$T.dylib"
   cp "$DYLIB" "$DLIB_DIR/" || exit 1
   cp "$ROOT/$T.plist" "$DLIB_DIR/" || exit 1
 done
@@ -72,6 +71,10 @@ command -v ldid >/dev/null 2>&1 || { echo "::error::ldid is required to ad-hoc s
 for SIGNED in "$DLIB_DIR/HalFiPadSB.dylib" "$DLIB_DIR/HalFiPadUI.dylib" "$BUNDLE_DIR/HalFiPadPrefs.bundle/HalFiPadPrefs"; do
   ldid -S "$SIGNED" || { echo "::error::failed to ad-hoc sign $SIGNED"; exit 1; }
 done
+for T in HalFiPadSB HalFiPadUI; do
+  python3 "$ROOT/tools/check_arm64e.py" --dylib --install-name "$T.dylib" "$DLIB_DIR/$T.dylib" || { echo "::error::$T.dylib failed signed RootHide ABI verification"; exit 1; }
+done
+python3 "$ROOT/tools/check_arm64e.py" "$BUNDLE_DIR/HalFiPadPrefs.bundle/HalFiPadPrefs" || { echo "::error::HalFiPadPrefs failed signed arm64e ABI verification"; exit 1; }
 
 # 4) PreferenceLoader 入口（由 prefs Makefile internal-stage 产出，或直接用源码 entry.plist）
 if [ -f "$STAGE/Library/PreferenceLoader/Preferences/HalFiPadPrefs.plist" ]; then
