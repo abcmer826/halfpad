@@ -47,6 +47,8 @@ BUNDLE="$ROOT/.theos/obj/arm64e/HalFiPadPrefs.bundle"
 if [ ! -d "$BUNDLE" ]; then BUNDLE="$ROOT/.theos/obj/debug/HalFiPadPrefs.bundle"; fi
 if [ ! -d "$BUNDLE" ]; then BUNDLE="$ROOT/.theos/obj/HalFiPadPrefs.bundle"; fi
 if [ ! -d "$BUNDLE" ]; then echo "::error::missing HalFiPadPrefs.bundle in .theos/obj/arm64e, debug, or root"; exit 1; fi
+echo "=== Preference bundle source layout ==="
+find "$BUNDLE" -maxdepth 4 -print
 EXE="$BUNDLE/HalFiPadPrefs"
 if [ ! -f "$EXE" ]; then echo "::error::missing bundle executable: $EXE"; exit 1; fi
 check_arch "$EXE" "HalFiPadPrefs.bundle"
