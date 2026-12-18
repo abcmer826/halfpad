@@ -33,8 +33,9 @@ check_arch () {
 
 # 1) 两个 tweak
 for T in HalFiPadSB HalFiPadUI; do
-  DYLIB="$ROOT/.theos/obj/debug/$T.dylib"
-  if [ ! -f "$DYLIB" ]; then echo "::error::missing dylib: $DYLIB"; exit 1; fi
+  DYLIB="$ROOT/.theos/obj/arm64e/$T.dylib"
+  if [ ! -f "$DYLIB" ]; then DYLIB="$ROOT/.theos/obj/debug/$T.dylib"; fi
+  if [ ! -f "$DYLIB" ]; then echo "::error::missing dylib in .theos/obj/arm64e or .theos/obj/debug: $T.dylib"; exit 1; fi
   check_arch "$DYLIB" "$T.dylib"
   check_arm64e_v2 "$DYLIB" "$T.dylib"
   cp "$DYLIB" "$DLIB_DIR/" || exit 1
@@ -42,9 +43,10 @@ for T in HalFiPadSB HalFiPadUI; do
 done
 
 # 2) 设置面板 bundle
-BUNDLE="$ROOT/.theos/obj/debug/HalFiPadPrefs.bundle"
+BUNDLE="$ROOT/.theos/obj/arm64e/HalFiPadPrefs.bundle"
+if [ ! -d "$BUNDLE" ]; then BUNDLE="$ROOT/.theos/obj/debug/HalFiPadPrefs.bundle"; fi
 if [ ! -d "$BUNDLE" ]; then BUNDLE="$ROOT/.theos/obj/HalFiPadPrefs.bundle"; fi
-if [ ! -d "$BUNDLE" ]; then echo "::error::missing bundle: $BUNDLE"; exit 1; fi
+if [ ! -d "$BUNDLE" ]; then echo "::error::missing HalFiPadPrefs.bundle in .theos/obj/arm64e, debug, or root"; exit 1; fi
 EXE="$BUNDLE/HalFiPadPrefs"
 if [ ! -f "$EXE" ]; then echo "::error::missing bundle executable: $EXE"; exit 1; fi
 check_arch "$EXE" "HalFiPadPrefs.bundle"
