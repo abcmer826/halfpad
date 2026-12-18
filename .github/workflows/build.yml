@@ -49,7 +49,7 @@ jobs:
           gmake clean THEOS_PLATFORM_SDK_ROOT="$DEVELOPER_DIR" THEOS_PACKAGE_SCHEME=roothide ARCHS=arm64e 2>&1 | tee logs/build.log
           gmake package THEOS_PLATFORM_SDK_ROOT="$DEVELOPER_DIR" THEOS_PACKAGE_SCHEME=roothide FINALPACKAGE=1 DEBUG=0 ARCHS=arm64e _THEOS_PLATFORM_DPKG_DEB="$PWD/tools/dpkg-deb-root.sh" THEOS_PLATFORM_DEB_COMPRESSION_TYPE=xz 2>&1 | tee -a logs/build.log
           ./assemble.sh 2>&1 | tee logs/package.log
-          DEB="packages/com.hius.halfipad_3.9.41-roothide1_iphoneos-arm64e.deb"
+          DEB="packages/com.hius.halfipad_3.9.41-roothide2_iphoneos-arm64e.deb"
           dpkg-deb -I "$DEB" | tee -a logs/package.log
           dpkg-deb -c "$DEB" | tee -a logs/package.log
           mkdir -p dist

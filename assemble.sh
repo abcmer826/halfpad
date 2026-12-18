@@ -84,7 +84,7 @@ chmod 0755 "$DLIB_DIR/HalFiPadSB.dylib" "$DLIB_DIR/HalFiPadUI.dylib"
 chmod 0755 "$BUNDLE_DIR/HalFiPadPrefs.bundle/HalFiPadPrefs"
 
 # 6) 打包：用当前RootHide Theos的dpkg-deb，明确使用root:wheel所有权。
-DEB="$ROOT/packages/com.hius.halfipad_3.9.41-roothide1_iphoneos-arm64e.deb"
+DEB="$ROOT/packages/com.hius.halfipad_3.9.41-roothide2_iphoneos-arm64e.deb"
 mkdir -p "$ROOT/packages"
 dpkg-deb --root-owner-group -Zxz -z9 -b "$STAGE" "$DEB" || exit 1
 [ -s "$DEB" ] || { echo "::error::empty deb"; exit 1; }

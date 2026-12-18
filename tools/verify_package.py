@@ -12,6 +12,11 @@ from check_arm64e import inspect_bytes, require
 def verify(package):
     architecture = subprocess.check_output(["dpkg-deb", "-f", package, "Architecture"], text=True).strip()
     require(architecture == "iphoneos-arm64e", "incorrect Debian architecture")
+    version = subprocess.check_output(["dpkg-deb", "-f", package, "Version"], text=True).strip()
+    require(version == "3.9.41-roothide2", "incorrect package version")
+    depends = subprocess.check_output(["dpkg-deb", "-f", package, "Depends"], text=True).strip()
+    require("firmware (>= 16.5)" in depends and "firmware (<< 16.7)" in depends,
+            "firmware dependency must allow iOS 16.5 and 16.6")
     payload = subprocess.check_output(["dpkg-deb", "--fsys-tarfile", package])
     prefix = "Library/MobileSubstrate/DynamicLibraries/"
     expected = {prefix + "HalFiPadSB.dylib", prefix + "HalFiPadSB.plist",
