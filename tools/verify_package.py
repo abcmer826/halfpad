@@ -18,6 +18,7 @@ def verify(package):
                 "Library/PreferenceBundles/HalFiPadPrefs.bundle/HalFiPadPrefs",
                 "Library/PreferenceBundles/HalFiPadPrefs.bundle/Info.plist",
                 "Library/PreferenceBundles/HalFiPadPrefs.bundle/Root.plist",
+                "Library/PreferenceBundles/HalFiPadPrefs.bundle/Preferences",
                 "Library/PreferenceBundles/HalFiPadPrefs.bundle/defaults.plist",
                 "Library/PreferenceBundles/HalFiPadPrefs.bundle/icon@2x.png",
                 "Library/PreferenceLoader/Preferences/HalFiPadPrefs.plist"}
@@ -30,8 +31,15 @@ def verify(package):
             require(member.mode & 0o022 == 0, "group/world-writable payload")
             if member.isdir():
                 continue
-            require(member.isfile(), "unexpected symlink/special payload")
             name = path.as_posix().removeprefix("./")
+            if member.issym() or member.islnk():
+                require(name == "Library/PreferenceBundles/HalFiPadPrefs.bundle/Preferences",
+                        "unexpected payload symlink: " + name)
+                require(member.linkname == "Resources" or member.linkname == "./Resources",
+                        "unexpected preference bundle symlink target")
+                found[name] = True
+                continue
+            require(member.isfile(), "unexpected special payload")
             if name.endswith(".dylib"):
                 dylib_name = path.name
                 expected_install_name = "@loader_path/.jbroot/Library/MobileSubstrate/DynamicLibraries/" + dylib_name
