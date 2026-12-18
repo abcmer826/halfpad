@@ -54,6 +54,14 @@ if [ ! -f "$EXE" ]; then echo "::error::missing bundle executable: $EXE"; exit 1
 check_arch "$EXE" "HalFiPadPrefs.bundle"
 check_arm64e_v2 "$EXE" "HalFiPadPrefs.bundle"
 cp -R "$BUNDLE" "$BUNDLE_DIR/" || exit 1
+# Theos' bundle output on the pinned toolchain contains the executable but omits
+# this project's separately kept Resources directory; copy it into the installed bundle.
+mkdir -p "$BUNDLE_DIR/HalFiPadPrefs.bundle/Resources"
+cp -R "$ROOT/HalFiPadPrefs/Resources/." "$BUNDLE_DIR/HalFiPadPrefs.bundle/Resources/" || exit 1
+for resource in Info.plist Root.plist defaults.plist icon@2x.png; do
+  cp "$ROOT/HalFiPadPrefs/Resources/$resource" "$BUNDLE_DIR/HalFiPadPrefs.bundle/$resource" || exit 1
+done
+ln -sfn Resources "$BUNDLE_DIR/HalFiPadPrefs.bundle/Preferences"
 # Xcode/Theos may stage the debug-symbol bundle beside the preference executable;
 # it is not runtime content and must not be included in the installable payload.
 rm -rf "$BUNDLE_DIR/HalFiPadPrefs.bundle/HalFiPadPrefs.dSYM"
