@@ -1105,8 +1105,9 @@ static char kHFDockHLKey;
 // Fix icon rows
 %hook SBIconListView
 -(NSUInteger)iconRowsForCurrentOrientation {
-    if (%orig < 4) return %orig;
-    return %orig+1;
+    NSUInteger originalRows = %orig;
+    if (originalRows < 4) return originalRows;
+    return originalRows + 1;
 }
 %end
 %end
@@ -1175,7 +1176,8 @@ static char kHFDockHLKey;
 %group ReduceRows
 %hook SBIconListGridLayoutConfiguration
 - (NSUInteger)numberOfPortraitRows {
-    if (%orig < 4) return %orig;
+    NSUInteger originalRows = %orig;
+    if (originalRows < 4) return originalRows;
     return 5;
 }
 %end
