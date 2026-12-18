@@ -52,6 +52,9 @@ if [ ! -f "$EXE" ]; then echo "::error::missing bundle executable: $EXE"; exit 1
 check_arch "$EXE" "HalFiPadPrefs.bundle"
 check_arm64e_v2 "$EXE" "HalFiPadPrefs.bundle"
 cp -R "$BUNDLE" "$BUNDLE_DIR/" || exit 1
+# Xcode/Theos may stage the debug-symbol bundle beside the preference executable;
+# it is not runtime content and must not be included in the installable payload.
+rm -rf "$BUNDLE_DIR/HalFiPadPrefs.bundle/HalFiPadPrefs.dSYM"
 
 # 3) PreferenceLoader 入口（由 prefs Makefile internal-stage 产出，或直接用源码 entry.plist）
 if [ -f "$STAGE/Library/PreferenceLoader/Preferences/HalFiPadPrefs.plist" ]; then
