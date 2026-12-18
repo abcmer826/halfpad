@@ -56,7 +56,8 @@ def verify(package):
                 require(result["install_name"] == expected_install_name, "incorrect RootHide install name: " + name)
             elif name.endswith("/HalFiPadPrefs"):
                 try:
-                    inspect_bytes(archive.extractfile(member).read())
+                    result = inspect_bytes(archive.extractfile(member).read())
+                    require(result["code_signature"], f"{name}: missing ad-hoc code signature (LC_CODE_SIGNATURE)")
                 except (OSError, ValueError, struct.error) as exc:
                     raise ValueError(f"{name}: {exc}") from exc
             if name.endswith(".plist"):

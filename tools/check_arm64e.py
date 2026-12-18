@@ -73,6 +73,7 @@ def inspect_thin(data, require_dylib=False, install_name_expected="FastLock.dyli
     install_name = None
     dependencies = []
     platforms = []
+    code_signature = False
     for _ in range(commands):
         require(cursor + 8 <= end, "truncated load command")
         command, size = struct.unpack_from("<II", data, cursor)
@@ -95,9 +96,16 @@ def inspect_thin(data, require_dylib=False, install_name_expected="FastLock.dyli
             platforms.append(struct.unpack_from("<I", data, cursor + 8)[0])
         elif command == 0x25:  # LC_VERSION_MIN_IPHONEOS
             platforms.append(2)
+        elif command == 0x1D:  # LC_CODE_SIGNATURE
+            require(size >= 16, "truncated LC_CODE_SIGNATURE")
+            data_offset, data_size = struct.unpack_from("<II", data, cursor + 8)
+            require(data_size > 0 and data_offset + data_size <= len(data),
+                    "invalid LC_CODE_SIGNATURE data range")
+            code_signature = True
         cursor += size
     require(cursor == end, "load command count/size mismatch")
     if require_dylib:
+        require(code_signature, "missing ad-hoc code signature (LC_CODE_SIGNATURE)")
         require(platforms == [2], "expected a single iOS device build platform")
         require(install_name == f"@loader_path/.jbroot/Library/MobileSubstrate/DynamicLibraries/{install_name_expected}",
                 "unexpected RootHide dylib install name")
@@ -107,7 +115,7 @@ def inspect_thin(data, require_dylib=False, install_name_expected="FastLock.dyli
         require(all(name.startswith(("/usr/lib/", "/System/Library/", "@loader_path/.jbroot/"))
                     for name in dependencies), "unexpected non-system dependency path")
     return {"cpu_subtype": f"0x{subtype:08x}", "install_name": install_name,
-            "dependencies": dependencies}
+            "dependencies": dependencies, "code_signature": code_signature}
 
 
 def inspect_bytes(data, require_dylib=False, install_name_expected="FastLock.dylib"):

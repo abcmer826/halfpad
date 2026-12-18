@@ -66,7 +66,14 @@ ln -sfn Resources "$BUNDLE_DIR/HalFiPadPrefs.bundle/Preferences"
 # it is not runtime content and must not be included in the installable payload.
 rm -rf "$BUNDLE_DIR/HalFiPadPrefs.bundle/HalFiPadPrefs.dSYM"
 
-# 3) PreferenceLoader 入口（由 prefs Makefile internal-stage 产出，或直接用源码 entry.plist）
+# 3) Sign every executable payload. Theos signs tweaks, but bundle.mk may leave
+# the preference-bundle executable unsigned; iOS Settings rejects it without a cdhash.
+command -v ldid >/dev/null 2>&1 || { echo "::error::ldid is required to ad-hoc sign payloads"; exit 1; }
+for SIGNED in "$DLIB_DIR/HalFiPadSB.dylib" "$DLIB_DIR/HalFiPadUI.dylib" "$BUNDLE_DIR/HalFiPadPrefs.bundle/HalFiPadPrefs"; do
+  ldid -S "$SIGNED" || { echo "::error::failed to ad-hoc sign $SIGNED"; exit 1; }
+done
+
+# 4) PreferenceLoader 入口（由 prefs Makefile internal-stage 产出，或直接用源码 entry.plist）
 if [ -f "$STAGE/Library/PreferenceLoader/Preferences/HalFiPadPrefs.plist" ]; then
   cp "$STAGE/Library/PreferenceLoader/Preferences/HalFiPadPrefs.plist" "$LOADER_DIR/" || exit 1
 elif [ -f "$ROOT/HalFiPadPrefs/entry.plist" ]; then
@@ -75,7 +82,7 @@ else
   echo "::error::missing PreferenceLoader entry"; exit 1
 fi
 
-# 4) control
+# 5) control
 cp "$ROOT/control" "$STAGE/DEBIAN/control" || exit 1
 printf '\n' >> "$STAGE/DEBIAN/control"
 
