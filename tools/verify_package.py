@@ -17,11 +17,11 @@ def verify(package):
     expected = {prefix + "HalFiPadSB.dylib", prefix + "HalFiPadSB.plist",
                 prefix + "HalFiPadUI.dylib", prefix + "HalFiPadUI.plist",
                 "Library/PreferenceBundles/HalFiPadPrefs.bundle/HalFiPadPrefs",
-                "Library/PreferenceBundles/HalFiPadPrefs.bundle/Info.plist",
-                "Library/PreferenceBundles/HalFiPadPrefs.bundle/Root.plist",
+                "Library/PreferenceBundles/HalFiPadPrefs.bundle/Resources/Info.plist",
+                "Library/PreferenceBundles/HalFiPadPrefs.bundle/Resources/Root.plist",
                 "Library/PreferenceBundles/HalFiPadPrefs.bundle/Preferences",
-                "Library/PreferenceBundles/HalFiPadPrefs.bundle/defaults.plist",
-                "Library/PreferenceBundles/HalFiPadPrefs.bundle/icon@2x.png",
+                "Library/PreferenceBundles/HalFiPadPrefs.bundle/Resources/defaults.plist",
+                "Library/PreferenceBundles/HalFiPadPrefs.bundle/Resources/icon@2x.png",
                 "Library/PreferenceLoader/Preferences/HalFiPadPrefs.plist"}
     found = {}
     with tarfile.open(fileobj=io.BytesIO(payload), mode="r:") as archive:
