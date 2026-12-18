@@ -1,0 +1,7 @@
+.theos/
+packages/
+final_stage/
+dist/
+logs/
+__pycache__/
+*.py[cod]

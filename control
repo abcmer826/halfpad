@@ -1,0 +1,9 @@
+Package: com.hius.halfipad
+Name: HalFiPad 3.9.41 RootHide
+Depends: mobilesubstrate, preferenceloader, firmware (>= 16.5), firmware (<< 16.6)
+Version: 3.9.41-roothide1
+Architecture: iphoneos-arm64e
+Maintainer: Roxy99999
+Author: Roxy99999 (original Hius; RootHide/ABI v2 adaptation)
+Description: HalFiPad based on the 3.9.30 source and updated rootless fixes, adapted for RootHide arm64e ABI v2. Target iPhone SE (3rd generation), iOS 16.5.
+Section: Tweaks

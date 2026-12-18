@@ -1,0 +1,55 @@
+#!/usr/bin/env python3
+import io
+import plistlib
+import subprocess
+import sys
+import tarfile
+from pathlib import PurePosixPath
+from check_arm64e import inspect_bytes, require
+
+
+def verify(package):
+    architecture = subprocess.check_output(["dpkg-deb", "-f", package, "Architecture"], text=True).strip()
+    require(architecture == "iphoneos-arm64e", "incorrect Debian architecture")
+    payload = subprocess.check_output(["dpkg-deb", "--fsys-tarfile", package])
+    prefix = "Library/MobileSubstrate/DynamicLibraries/"
+    expected = {prefix + "HalFiPadSB.dylib", prefix + "HalFiPadSB.plist",
+                prefix + "HalFiPadUI.dylib", prefix + "HalFiPadUI.plist",
+                "Library/PreferenceBundles/HalFiPadPrefs.bundle/HalFiPadPrefs",
+                "Library/PreferenceBundles/HalFiPadPrefs.bundle/Info.plist",
+                "Library/PreferenceBundles/HalFiPadPrefs.bundle/Root.plist",
+                "Library/PreferenceBundles/HalFiPadPrefs.bundle/defaults.plist",
+                "Library/PreferenceBundles/HalFiPadPrefs.bundle/icon@2x.png",
+                "Library/PreferenceLoader/Preferences/HalFiPadPrefs.plist"}
+    found = {}
+    with tarfile.open(fileobj=io.BytesIO(payload), mode="r:") as archive:
+        for member in archive:
+            path = PurePosixPath(member.name)
+            require(not path.is_absolute() and ".." not in path.parts, "unsafe archive path")
+            require(member.uid == 0 and member.gid == 0, "payload must be root-owned")
+            require(member.mode & 0o022 == 0, "group/world-writable payload")
+            if member.isdir():
+                continue
+            require(member.isfile(), "unexpected symlink/special payload")
+            name = path.as_posix().removeprefix("./")
+            if name.endswith(".dylib"):
+                dylib_name = path.name
+                expected_install_name = "@loader_path/.jbroot/Library/MobileSubstrate/DynamicLibraries/" + dylib_name
+                result = inspect_bytes(archive.extractfile(member).read(), True, dylib_name)
+                require(result["install_name"] == expected_install_name, "incorrect RootHide install name: " + name)
+            elif name.endswith("/HalFiPadPrefs"):
+                inspect_bytes(archive.extractfile(member).read())
+            if name.endswith(".plist") and (name.endswith("HalFiPadSB.plist") or name.endswith("HalFiPadUI.plist")):
+                plistlib.loads(archive.extractfile(member).read())
+            found[name] = True
+    missing = expected - set(found)
+    require(not missing, "missing payload entries: " + ", ".join(sorted(missing)))
+    require(not any(name.startswith("var/jb/") for name in found), "rootless /var/jb payload found in RootHide package")
+    print("PASS: iphoneos-arm64e package, all Mach-O arm64e ABI v2, RootHide non-/var/jb payload, ownership, plists, required files")
+
+
+if __name__ == "__main__":
+    try:
+        verify(sys.argv[1])
+    except (OSError, ValueError, subprocess.CalledProcessError, tarfile.TarError) as exc:
+        raise SystemExit("BLOCKED: " + str(exc))
